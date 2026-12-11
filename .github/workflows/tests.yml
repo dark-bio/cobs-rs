@@ -1,19 +1,24 @@
 name: tests
 
+# Builds and tests the crate on Linux, macOS, Windows and WASM, builds it for
+# bare metal and fuzzes it. It also checks formatting, lints and docs.
 on:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "17 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   test:
-    name: Test on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -38,7 +43,6 @@ jobs:
         run: cargo test --all-features
 
   wasm:
-    name: Test on WASM for ${{ matrix.target }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -73,7 +77,6 @@ jobs:
         run: cargo hack test --each-feature --target ${{ matrix.target }} --lib --tests
 
   embedded:
-    name: Build on bare metal for ${{ matrix.target }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -96,19 +99,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: cargo fmt --all -- --check
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
 
   clippy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: cargo clippy --all-features -- -D warnings
+
+      - name: Run clippy
+        run: cargo clippy --all-features -- -D warnings
 
   docs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: cargo doc --all-features --no-deps
+
+      - name: Build the docs
+        run: cargo doc --all-features --no-deps
 
   fuzz:
     runs-on: ubuntu-latest
@@ -122,4 +131,4 @@ jobs:
         run: cargo install cargo-fuzz
 
       - name: Run all fuzzers from their corpus
-        run: make fuzz FUZZ_SANITIZER=address
+        run: make fuzz FUZZ_TIME=${{ github.event_name == 'schedule' && 600 || 60 }} FUZZ_SANITIZER=address
