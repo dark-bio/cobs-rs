@@ -1,6 +1,6 @@
 [package]
 name = "darkbio-cobs"
-version = "1.0.1"
+version = "1.0.2"
 authors = ["Péter Szilágyi <peter@dark.bio>"]
 description = "Fast COBS encoder and decoder"
 repository = "https://github.com/dark-bio/cobs-rs"
@@ -20,13 +20,13 @@ default = ["std"]
 std = ["memchr/std", "thiserror/std"]
 
 [dependencies]
-memchr = { version = "2", default-features = false }
-thiserror = { version = "2", default-features = false }
+memchr = { version = "2.8.4", default-features = false }
+thiserror = { version = "2.0.21", default-features = false }
 
 [dev-dependencies]
 cobs = "0.5"
 rand = "0.10"
-sysinfo = "0.39"
+sysinfo = "0.40"
 
 [target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
 criterion = "0.8"
