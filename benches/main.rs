@@ -211,27 +211,28 @@ fn print_system_infos() {
     println!("Benchmark Environment:");
     println!(
         "  OS:        {} {}",
-        System::name().unwrap_or_else(|| "Unknown".to_string()),
+        System::name().unwrap_or_else(|_| "Unknown".to_string()),
         System::os_version().unwrap_or_default()
     );
     println!(
         "  Kernel:    {}",
-        System::kernel_version().unwrap_or_else(|| "Unknown".to_string())
+        System::kernel_version().unwrap_or_else(|_| "Unknown".to_string())
     );
     println!("  Arch:      {}", std::env::consts::ARCH);
 
-    // Print hardware infos
-    let sys = System::new_all();
-    let cpus = sys.cpus();
-    if let Some(cpu) = cpus.first() {
-        println!("  CPU:       {}", cpu.brand().trim());
+    // Print hardware infos, skipping them if sysinfo cannot read the system
+    if let Ok(sys) = System::new_all() {
+        let cpus = sys.cpus();
+        if let Some(cpu) = cpus.first() {
+            println!("  CPU:       {}", cpu.brand().trim());
+        }
+        println!("  Cores:     {}", cpus.len());
+        println!(
+            "  Memory:    {:.2} GB / {:.2} GB",
+            sys.used_memory() as f64 / 1024.0 / 1024.0 / 1024.0,
+            sys.total_memory() as f64 / 1024.0 / 1024.0 / 1024.0
+        );
     }
-    println!("  Cores:     {}", cpus.len());
-    println!(
-        "  Memory:    {:.2} GB / {:.2} GB",
-        sys.used_memory() as f64 / 1024.0 / 1024.0 / 1024.0,
-        sys.total_memory() as f64 / 1024.0 / 1024.0 / 1024.0
-    );
 
     // Print Rust runtime infos
     #[cfg(debug_assertions)]
